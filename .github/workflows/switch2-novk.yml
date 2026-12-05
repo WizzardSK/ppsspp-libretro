@@ -1,0 +1,35 @@
+name: switch2 check
+on:
+  push:
+    branches: [ci-switch2-kaihen]
+jobs:
+  libounce:
+    runs-on: ubuntu-latest
+    container:
+      image: reallibretroretroarch/libretro-build-libounce-devkitpro
+      options: --user root
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Build
+      shell: bash
+      run: |
+        chown -R $(id -u):$(id -g) $PWD
+        export OUNCE_SHARED=1
+        source $DEVKITPRO/switch2vars.sh
+        cd libretro
+        make platform=libounce -j$(nproc)
+        T=$DEVKITPRO/devkitA64/bin/aarch64-none-elf
+        E=$(ls ppsspp_libretro_libounce.elf 2>/dev/null || ls *.elf | head -1); ls -la *.elf *.nro
+        $T-readelf -dW $E | grep -E "NEEDED|SONAME"
+        set +eo pipefail
+        echo "UNDEF-BEGIN"
+        for l in $DEVKITPRO/libounce/lib/shared/*.so*; do $T-nm -D --defined-only $l 2>/dev/null; done | awk '{print $NF}' | sort -u > provided.txt
+        $T-nm -D --undefined-only $E | awk '$1!="w"{print $NF}' | sort -u > needed.txt
+        comm -23 needed.txt provided.txt
+        echo "UNDEF-END"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ppsspp_libretro_libounce
+        path: libretro/ppsspp_libretro_libounce.nro
