@@ -504,9 +504,10 @@ SOURCES_CXX += \
 	$(COMMONDIR)/GPU/OpenGL/GLProfiler.cpp \
 	$(COMMONDIR)/GPU/OpenGL/DataFormatGL.cpp
 
-# No Vulkan on the Switch: libnx has no loader and the portlibs have no
-# headers, so the whole backend comes out of the build there.
-ifeq (,$(filter libnx libounce,$(platform)))
+# No Vulkan on the Switch with libnx: it has no loader and the portlibs have
+# no headers, so the whole backend comes out of the build there. The Switch 2
+# (libounce) frontend hands the core its Vulkan device.
+ifneq ($(platform),libnx)
 SOURCES_CXX += \
 	$(COMMONDIR)/GPU/Vulkan/thin3d_vulkan.cpp \
 	$(COMMONDIR)/GPU/Vulkan/VulkanQueueRunner.cpp \
@@ -1096,7 +1097,7 @@ endif
 
 # The Vulkan GPU backend and libretro context need the common Vulkan code
 # left out above
-ifeq (,$(filter libnx libounce,$(platform)))
+ifneq ($(platform),libnx)
 SOURCES_CXX += \
 	$(GPUDIR)/Vulkan/DrawEngineVulkan.cpp \
 	$(GPUDIR)/Vulkan/FramebufferManagerVulkan.cpp \

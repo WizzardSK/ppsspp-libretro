@@ -265,7 +265,10 @@ bool g_vulkanAvailabilityChecked = false;
 bool g_vulkanMayBeAvailable = false;
 static std::string g_nativeLibDir;
 
-#if !PPSSPP_PLATFORM(SWITCH)
+// The libretro core on Switch 2 gets its functions from the frontend's
+// vkGetInstanceProcAddr (VulkanLoadFromGetInstanceProcAddr); there is no
+// library to open.
+#if !PPSSPP_PLATFORM(SWITCH) || defined(__LIBRETRO__)
 static PFN_vkVoidFunction LoadInstanceFunc(VkInstance instance, const char *name) {
 	PFN_vkVoidFunction funcPtr = vkGetInstanceProcAddr(instance, name);
 	if (!funcPtr) {
@@ -314,12 +317,17 @@ static PFN_vkVoidFunction LoadDeviceFuncCore(VkDevice device, const char *name, 
 #define LOAD_GLOBAL_FUNC(x) x = (PFN_ ## x)dlsym(vulkanLibrary, #x); if (!x) {INFO_LOG(Log::G3D,"Missing (global): %s", #x);}
 #define LOAD_GLOBAL_FUNC_LOCAL(lib, x) (PFN_ ## x)dlsym(lib, #x);
 
-#else // !PPSSPP_PLATFORM(SWITCH)
+#endif
+
+#if PPSSPP_PLATFORM(SWITCH)
 // Just random stubs
 #define RTLD_NOW 0
 #define RTLD_LOCAL 1
 #define dlopen(...) NULL
 #define dlclose(...)
+#endif
+
+#if PPSSPP_PLATFORM(SWITCH) && !defined(__LIBRETRO__)
 #define LOAD_INSTANCE_FUNC(instance, x) x = (PFN_ ## x)NULL;
 #define LOAD_INSTANCE_FUNC_CORE(instance, x, ext_x, min_core) 
 #define LOAD_DEVICE_FUNC(instance, x) x = (PFN_ ## x)NULL;

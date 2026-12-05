@@ -3,7 +3,9 @@
 #include "libretro/LibretroGLContext.h"
 #include "libretro/LibretroGLCoreContext.h"
 #include "ppsspp_config.h"
-#if !PPSSPP_PLATFORM(SWITCH)
+// The Switch 2 (libounce) frontend has Vulkan; the libnx one has no loader.
+#if !PPSSPP_PLATFORM(SWITCH) || defined(__SWITCH2__)
+#define LIBRETRO_HAVE_VULKAN 1
 #include "libretro/LibretroVulkanContext.h"
 #endif
 #ifdef _WIN32
@@ -131,7 +133,7 @@ LibretroGraphicsContext *LibretroGraphicsContext::CreateGraphicsContext() {
       delete ctx;
 	}
 
-#if !PPSSPP_PLATFORM(SWITCH)
+#ifdef LIBRETRO_HAVE_VULKAN
 	if (preferred == RETRO_HW_CONTEXT_DUMMY || preferred == RETRO_HW_CONTEXT_VULKAN) {
 		ctx = new LibretroVulkanContext();
 
