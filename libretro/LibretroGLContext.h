@@ -9,6 +9,10 @@ public:
 	LibretroGLContext()
 #ifdef USING_GLES2
 		: LibretroHWRenderContext(RETRO_HW_CONTEXT_OPENGLES2)
+#elif defined(__SWITCH2__)
+		// RetroArch's GL on Switch 2 is GLES only; the GL backend finds
+		// GLES from GL_VERSION at run time
+		: LibretroHWRenderContext(RETRO_HW_CONTEXT_OPENGLES3)
 #else
 		: LibretroHWRenderContext(RETRO_HW_CONTEXT_OPENGL)
 #endif
